@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: spring-boot-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-horadefocar}
+      POSTGRES_USER: ${POSTGRES_USER:-horadefocar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-horadefocar}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: horadefocar-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-horadefocar}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-horadefocar}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-horadefocar}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,https://hora-de-focar.vercel.app}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
