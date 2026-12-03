@@ -1,0 +1,8 @@
+# Artefatos gerados pelo Maven e configurações específicas do ambiente.
+target/
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.iml

@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: hermex-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/hermex}
+    username: ${DATABASE_USERNAME:hermex}
+    password: ${DATABASE_PASSWORD:hermex-local}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  jackson:
+    default-property-inclusion: non_null
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+    include-stacktrace: never
+app:
+  jwt:
+    secret-base64: ${JWT_SECRET_BASE64:aGVybWV4LWRldi1zZWNyZXQtb25seS1mb3ItbG9jYWwtZGV2ZWxvcG1lbnQtMjAyNg==}
+    ttl-seconds: ${JWT_TTL_SECONDS:900}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://locadora-de-veiculos-omega.vercel.app,http://localhost:5173,http://127.0.0.1:5173}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
